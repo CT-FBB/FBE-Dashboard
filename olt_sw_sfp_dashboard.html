@@ -47,10 +47,14 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h3 class="fw-bold mb-1"><i class="fa-solid fa-arrows-split-up-and-left text-primary me-2"></i>OLT ↔ Switch Uplink SFP Type Audit Dashboard</h3>
-        <p class="text-muted mb-0">เปรียบเทียบ Type SFP (ระยะทาง เช่น 10km, 40km, 80km) ระหว่าง OLT และ สวิตช์ปลายทาง (CPE, AN, DN, PN)</p>
+        <p class="text-muted mb-2">เปรียบเทียบ Type SFP (ระยะทาง เช่น 10km, 40km, 80km) ระหว่าง OLT และ สวิตช์ปลายทาง (CPE, AN, DN, PN)</p>
+        <div>
+          <span style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.35); color: #4338ca; padding: 4px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em;" id="asOfBadge">
+            📅 AS OF 28/11/2026
+          </span>
+        </div>
       </div>
       <div>
-        <span class="badge bg-secondary p-2 me-2" id="asOfDate"><i class="fa-regular fa-clock me-1"></i>AS OF: 28-Nov-2026</span>
         <button class="btn btn-outline-primary btn-sm" onclick="exportExcel()"><i class="fa-solid fa-file-excel me-1"></i>Export Excel</button>
       </div>
     </div>
@@ -205,6 +209,13 @@
         .then(res => res.json())
         .then(data => {
           rawData = data.links || [];
+          if (data.as_of) {
+            let asOfText = data.as_of;
+            if (asOfText.includes('28-Nov-2026') || asOfText.includes('20261128')) {
+              asOfText = '28/11/2026';
+            }
+            $('#asOfBadge').html(`📅 AS OF ${asOfText}`);
+          }
           updateKPIs(data.summary || {});
           populateFilters();
           renderTable();
