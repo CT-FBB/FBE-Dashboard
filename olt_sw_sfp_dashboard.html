@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OLT ↔ Switch Uplink SFP Type Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.88rem;
+    }
+    .kpi-card {
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+    .table-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .filter-box {
+      background: #e9ecef;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .badge-sfp-10km { background-color: #0d6efd; color: #fff; }
+    .badge-sfp-15km { background-color: #0dcaf0; color: #000; }
+    .badge-sfp-40km { background-color: #fd7e14; color: #fff; }
+    .badge-sfp-80km { background-color: #dc3545; color: #fff; }
+    .badge-sfp-other { background-color: #6c757d; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid py-4 px-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-arrows-split-up-and-left text-primary me-2"></i>OLT ↔ Switch Uplink SFP Type Audit Dashboard</h3>
+        <p class="text-muted mb-0">เปรียบเทียบ Type SFP (ระยะทาง เช่น 10km, 40km, 80km) ระหว่าง OLT และ สวิตช์ปลายทาง (CPE, AN, DN, PN)</p>
+      </div>
+      <div>
+        <span class="badge bg-secondary p-2 me-2" id="asOfDate"><i class="fa-regular fa-clock me-1"></i>AS OF: 28-Nov-2026</span>
+        <button class="btn btn-outline-primary btn-sm" onclick="exportExcel()"><i class="fa-solid fa-file-excel me-1"></i>Export Excel</button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-primary">
+          <div class="text-muted small">Total Uplink Links</div>
+          <div class="fs-4 fw-bold" id="kpiTotalLinks">-</div>
+          <div class="small text-muted">CPE / AN / DN / PN</div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-info">
+          <div class="text-muted small">OLT SFP Type</div>
+          <div class="fs-4 fw-bold text-info" id="kpiOltSfp">-</div>
+          <div class="small text-muted" id="kpiOltSfpPct">-</div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-warning">
+          <div class="text-muted small">Switch SFP Type</div>
+          <div class="fs-4 fw-bold text-warning" id="kpiSwSfp">-</div>
+          <div class="small text-muted" id="kpiSwSfpPct">-</div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-success">
+          <div class="text-muted small">Both Sides Identified</div>
+          <div class="fs-4 fw-bold text-success" id="kpiBothSfp">-</div>
+          <div class="small text-muted" id="kpiBothSfpPct">-</div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-danger">
+          <div class="text-muted small">SFP Distance Mismatch</div>
+          <div class="fs-4 fw-bold text-danger" id="kpiMismatch">-</div>
+          <div class="small text-muted">เช่น 10km OLT ↔ 40km SW</div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card kpi-card bg-white p-3 border-start border-4 border-secondary">
+          <div class="text-muted small">Optical Rx/Tx Live</div>
+          <div class="fs-4 fw-bold text-secondary" id="kpiOpticalLive">-</div>
+          <div class="small text-muted">วัดค่ากำลังแสงสดได้</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-box">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-2">
+          <label class="form-label small mb-1 fw-bold">OLT Vendor</label>
+          <select class="form-select form-select-sm" id="filterOltVendor">
+            <option value="">ทั้งหมด (All)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1 fw-bold">Switch Vendor</label>
+          <select class="form-select form-select-sm" id="filterSwVendor">
+            <option value="">ทั้งหมด (All)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1 fw-bold">Switch Type</label>
+          <select class="form-select form-select-sm" id="filterSwType">
+            <option value="">ทั้งหมด (CPE, AN, DN, PN)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1 fw-bold">SFP Type (ระยะทาง)</label>
+          <select class="form-select form-select-sm" id="filterSfpType">
+            <option value="">ทั้งหมด (All)</option>
+            <option value="10km">10km</option>
+            <option value="15km">15km</option>
+            <option value="40km">40km</option>
+            <option value="80km">80km</option>
+            <option value="300m">300m</option>
+            <option value="RJ45">RJ45</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1 fw-bold">Match Status</label>
+          <select class="form-select form-select-sm" id="filterMatchStatus">
+            <option value="">ทั้งหมด (All)</option>
+            <option value="Matched">Matched (ครบ 2 ฝั่ง)</option>
+            <option value="Mismatch">Distance Mismatch</option>
+            <option value="OLT Only">OLT Only</option>
+            <option value="SW Only">SW Only</option>
+            <option value="Missing">Missing</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-secondary btn-sm w-100 mt-3" onclick="resetFilters()"><i class="fa-solid fa-rotate-left me-1"></i>Reset Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Comparison Table -->
+    <div class="table-container">
+      <table id="sfpTable" class="table table-hover table-bordered table-striped align-middle w-100" style="font-size: 0.82rem;">
+        <thead class="table-dark text-center">
+          <tr>
+            <th rowspan="2">Region</th>
+            <th colspan="5" class="bg-primary bg-opacity-75">ฝั่ง OLT (ต้นทาง)</th>
+            <th colspan="5" class="bg-warning bg-opacity-75 text-dark">ฝั่ง Switch / Router (ปลายทาง)</th>
+            <th rowspan="2">Speed</th>
+            <th rowspan="2">Link Oper</th>
+            <th rowspan="2">Status</th>
+          </tr>
+          <tr>
+            <th>Device Name</th>
+            <th>Port</th>
+            <th>Vendor / Model</th>
+            <th>Type SFP</th>
+            <th>Tx / Rx (dBm)</th>
+            <th>Device Name</th>
+            <th>Port</th>
+            <th>Type / Vendor</th>
+            <th>Type SFP</th>
+            <th>Tx / Rx (dBm)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Dynamic Data -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+  <script>
+    let rawData = [];
+    let table = null;
+
+    function sfpBadge(t) {
+      if (!t) return '<span class="text-muted">-</span>';
+      let cls = 'badge-sfp-other';
+      if (t.includes('80km')) cls = 'badge-sfp-80km';
+      else if (t.includes('40km') || t.includes('60km')) cls = 'badge-sfp-40km';
+      else if (t.includes('15km')) cls = 'badge-sfp-15km';
+      else if (t.includes('10km')) cls = 'badge-sfp-10km';
+      return `<span class="badge ${cls} px-2 py-1">${t}</span>`;
+    }
+
+    $(document).ready(function() {
+      fetch('olt_sw_sfp_data.json')
+        .then(res => res.json())
+        .then(data => {
+          rawData = data.links || [];
+          updateKPIs(data.summary || {});
+          populateFilters();
+          renderTable();
+        })
+        .catch(err => {
+          console.error('Error loading data:', err);
+        });
+    });
+
+    function updateKPIs(s) {
+      $('#kpiTotalLinks').text(Number(s.total_links || 0).toLocaleString());
+      $('#kpiOltSfp').text(Number(s.olt_identified || 0).toLocaleString());
+      $('#kpiOltSfpPct').text((s.olt_identified_pct || 0) + '% of links');
+      $('#kpiSwSfp').text(Number(s.sw_identified || 0).toLocaleString());
+      $('#kpiSwSfpPct').text((s.sw_identified_pct || 0) + '% of links');
+      $('#kpiBothSfp').text(Number(s.both_identified || 0).toLocaleString());
+      $('#kpiBothSfpPct').text((s.both_identified_pct || 0) + '% of links');
+      $('#kpiMismatch').text(Number(s.mismatch_count || 0).toLocaleString());
+      $('#kpiOpticalLive').text(Number(s.optical_live_count || 0).toLocaleString());
+    }
+
+    function populateFilters() {
+      const oltVendors = new Set();
+      const swVendors = new Set();
+      const swTypes = new Set();
+      rawData.forEach(r => {
+        if (r.a_vendor) oltVendors.add(r.a_vendor);
+        if (r.b_vendor) swVendors.add(r.b_vendor);
+        if (r.b_type) swTypes.add(r.b_type);
+      });
+      Array.from(oltVendors).sort().forEach(v => $('#filterOltVendor').append(new Option(v, v)));
+      Array.from(swVendors).sort().forEach(v => $('#filterSwVendor').append(new Option(v, v)));
+      Array.from(swTypes).sort().forEach(t => $('#filterSwType').append(new Option(t, t)));
+    }
+
+    function renderTable() {
+      $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        const sfpType = $('#filterSfpType').val();
+        if (sfpType) {
+          const oltT = data[4] || '';
+          const swT  = data[9] || '';
+          if (!oltT.includes(sfpType) && !swT.includes(sfpType)) return false;
+        }
+        return true;
+      });
+
+      table = $('#sfpTable').DataTable({
+        data: rawData,
+        pageLength: 25,
+        deferRender: true,
+        columns: [
+          { data: 'region', defaultContent: '-' },
+          { data: 'a_device', defaultContent: '-' },
+          { data: 'a_intf', defaultContent: '-' },
+          { 
+            data: null, 
+            render: r => `<span class="badge bg-light text-dark border">${r.a_vendor}</span><br><small class="text-muted">${r.a_model}</small>` 
+          },
+          { 
+            data: 'olt_sfp_type',
+            className: 'text-center',
+            render: d => sfpBadge(d)
+          },
+          { 
+            data: null, 
+            render: r => (r.olt_tx_dbm || r.olt_rx_dbm) ? `<small>Tx: ${r.olt_tx_dbm || '-'}<br>Rx: ${r.olt_rx_dbm || '-'}</small>` : '<span class="text-muted">-</span>' 
+          },
+          { data: 'b_device', defaultContent: '-' },
+          { data: 'b_intf', defaultContent: '-' },
+          { 
+            data: null, 
+            render: r => `<span class="badge bg-secondary">${r.b_type}</span> <span class="badge bg-light text-dark border">${r.b_vendor}</span><br><small class="text-muted">${r.b_model}</small>` 
+          },
+          { 
+            data: 'sw_sfp_type',
+            className: 'text-center',
+            render: d => sfpBadge(d)
+          },
+          { 
+            data: null, 
+            render: r => (r.sw_tx_dbm || r.sw_rx_dbm) ? `<small>Tx: ${r.sw_tx_dbm || '-'}<br>Rx: ${r.sw_rx_dbm || '-'}</small>` : '<span class="text-muted">-</span>' 
+          },
+          { data: 'speed', defaultContent: '-' },
+          { 
+            data: 'b_ifoper',
+            className: 'text-center',
+            render: d => (d === 'up' || d === 'Up') ? '<span class="badge bg-success">Up</span>' : '<span class="badge bg-secondary">Down</span>' 
+          },
+          { 
+            data: null,
+            className: 'text-center',
+            render: r => {
+              if (r.mismatch) return `<span class="badge bg-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>Mismatch</span><br><small class="text-danger">${r.mismatch}</small>`;
+              if (r.olt_sfp_type && r.sw_sfp_type) return '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>Matched</span>';
+              if (r.olt_sfp_type) return '<span class="badge bg-info text-dark">OLT Only</span>';
+              if (r.sw_sfp_type) return '<span class="badge bg-warning text-dark">SW Only</span>';
+              return '<span class="badge bg-secondary">Missing</span>';
+            }
+          }
+        ]
+      });
+
+      $('#filterOltVendor').on('change', function() { table.column(3).search(this.value).draw(); });
+      $('#filterSwVendor').on('change', function() { table.column(8).search(this.value).draw(); });
+      $('#filterSwType').on('change', function() { table.column(8).search(this.value).draw(); });
+      $('#filterMatchStatus').on('change', function() { table.column(13).search(this.value).draw(); });
+      $('#filterSfpType').on('change', function() { table.draw(); });
+    }
+
+    function resetFilters() {
+      $('#filterOltVendor, #filterSwVendor, #filterSwType, #filterSfpType, #filterMatchStatus').val('');
+      table.search('').columns().search('').draw();
+    }
+
+    function exportExcel() {
+      window.location.href = 'report/olt_sw_sfp_comparison_20261128.xlsx';
+    }
+  </script>
+</body>
+</html>
