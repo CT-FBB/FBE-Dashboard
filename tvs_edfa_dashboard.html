@@ -1909,6 +1909,27 @@ tr:hover td{background:rgba(255,255,255,.025)}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style>
         /* === AUTO-HIDE SIDEBAR & FULL SCREEN PAGE LAYOUT === */
         html { scrollbar-gutter: stable !important; overflow-y: scroll !important; }
@@ -2157,7 +2178,8 @@ tr:hover td{background:rgba(255,255,255,.025)}
         <a href="olt_onu_dashboard.html" id="nav-olt-onu">OLT-ONU</a>
         <a href="radius_health_dashboard.html" id="nav-radius">Radius</a>
     </div>
-    </nav>
+    <button id="runCheckBtn" style="display:none; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#f59e0b; font-weight:600; cursor:pointer; padding:10px 16px; border-radius:8px; font-family:'Outfit',sans-serif; margin:12px 16px 8px; width:calc(100% - 32px); text-align:center; font-size:0.85rem;" onclick="triggerRunCheck()">⚡ RUN-CHECK</button>
+</nav>
 
 
 
@@ -2175,16 +2197,16 @@ tr:hover td{background:rgba(255,255,255,.025)}
     </div>
   </div>
   <div class="hdr-right">
-    <a href="Device_EDFA_Summary.xlsx" download class="badge" style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);color:#34d399;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
+    <a href="report/Device_EDFA_Summary.xlsx" download class="badge" style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);color:#34d399;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
       📥 Export OLT Summary
     </a>
-    <a href="DVB_Subscribers_List.csv" download class="badge" style="background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.4);color:#06b6d4;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
+    <a href="report/DVB_Subscribers_List.csv" download class="badge" style="background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.4);color:#06b6d4;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
       ⬇️ Export DVB Subscribers (CSV)
     </a>
-    <a href="L1_TVS_Ticket_Summary.csv" download class="badge" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#ef4444;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
+    <a href="report/L1_TVS_Ticket_Summary.csv" download class="badge" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#ef4444;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;cursor:pointer">
       ⬇️ Export L1 TVS Tickets (CSV)
     </a>
-    <span class="badge b-src" id="srcBadge">Device-20260815.xlsx</span>
+    <span class="badge b-src" id="srcBadge">Device-20261115.parquet</span>
     <span class="badge b-edfa">⚡ EDFA PON</span>
     <span class="badge b-dvb">📡 DVB = EDFA-Critical</span>
   </div>
@@ -3322,6 +3344,156 @@ function renderNoTicketOLT(){
         
 
         
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+        
+
+        
+
+        
+
+
+
+        
+
+
+        
+
+        
+
+        
+
+
+
+        
+
+
+        
+
+        
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+        // --- RUN CHECK LOGIC (LOCAL ONLY) ---
+        function checkLocalEnv() {
+            const btn = document.getElementById('runCheckBtn');
+            if (btn) {
+                const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                btn.style.display = isLocal ? 'inline-block' : 'none';
+            }
+        }
+
+        async function triggerRunCheck() {
+            const btn = document.getElementById('runCheckBtn');
+            if (!btn) return;
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Processing... Please wait';
+            btn.style.background = 'rgba(239,68,68,0.2)';
+            btn.style.borderColor = 'rgba(239,68,68,0.4)';
+            btn.style.color = '#ef4444';
+            btn.style.cursor = 'not-allowed';
+            
+            // Set 10 minutes timeout for fetch
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 600000); 
+
+            try {
+                const resp = await fetch('http://127.0.0.1:5050/api/run-check/nav-edfa', { 
+                    method: 'POST',
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                const data = await resp.json();
+                if (resp.ok) {
+                    alert(data.message || 'สแกนและประมวลผลเสร็จสิ้น!');
+                    window.location.reload();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + (data.message || 'Unknown Error'));
+                }
+            } catch (e) {
+                clearTimeout(timeoutId);
+                if (e.name === 'AbortError') {
+                    alert('การเชื่อมต่อหมดเวลา (Timeout) เนื่องจากใช้เวลาประมวลผลข้อมูลขนาดใหญ่นานเกินไป');
+                } else {
+                    alert('ไม่สามารถเชื่อมต่อ Local API Server ได้\n1. ตรวจสอบว่าเปิดเว็บผ่าน http://localhost:9000 หรือ http://127.0.0.1:9000 เท่านั้น (ห้ามเปิดผ่าน file://)\n2. หากยังไม่ได้ผล ให้ลองรัน: python3 /Users/bbae/GPTCodex/scrip/finalize_dashboard.py อีกครั้ง');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                btn.style.background = 'rgba(245,158,11,0.15)';
+                btn.style.borderColor = 'rgba(245,158,11,0.35)';
+                btn.style.color = '#f59e0b';
+                btn.style.cursor = 'pointer';
+            }
+        }
+        setTimeout(checkLocalEnv, 300);
+        // --- END RUN CHECK LOGIC ---
+
+        
+
+        
+
+
 
         
 

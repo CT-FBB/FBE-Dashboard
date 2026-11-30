@@ -73,10 +73,114 @@
   },
   {
     "date": "2026-10-11",
-    "true_simplex": 80,
+    "true_simplex": 81,
+    "by_design": 59,
+    "broken_dual": 102,
+    "simplex_check_sfp": 321,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-10-16",
+    "true_simplex": 82,
+    "by_design": 60,
+    "broken_dual": 101,
+    "simplex_check_sfp": 322,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-10-17",
+    "true_simplex": 81,
+    "by_design": 59,
+    "broken_dual": 103,
+    "simplex_check_sfp": 320,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-10-22",
+    "true_simplex": 81,
     "by_design": 61,
-    "broken_dual": 93,
-    "simplex_check_sfp": 346,
-    "ma5603t": 94
+    "broken_dual": 105,
+    "simplex_check_sfp": 319,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-10-24",
+    "true_simplex": 81,
+    "by_design": 61,
+    "broken_dual": 103,
+    "simplex_check_sfp": 321,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-01",
+    "true_simplex": 81,
+    "by_design": 60,
+    "broken_dual": 102,
+    "simplex_check_sfp": 323,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-03",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 102,
+    "simplex_check_sfp": 327,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-05",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 102,
+    "simplex_check_sfp": 327,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-06",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 106,
+    "simplex_check_sfp": 323,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-07",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 106,
+    "simplex_check_sfp": 323,
+    "ma5603t": 93
+  },
+  {
+    "date": "2026-11-09",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 104,
+    "simplex_check_sfp": 324,
+    "ma5603t": 92
+  },
+  {
+    "date": "2026-11-10",
+    "true_simplex": 81,
+    "by_design": 56,
+    "broken_dual": 104,
+    "simplex_check_sfp": 324,
+    "ma5603t": 92
+  },
+  {
+    "date": "2026-11-22",
+    "true_simplex": 74,
+    "by_design": 55,
+    "broken_dual": 106,
+    "simplex_check_sfp": 329,
+    "ma5603t": 91
+  },
+  {
+    "date": "2026-11-30",
+    "true_simplex": 75,
+    "by_design": 54,
+    "broken_dual": 102,
+    "simplex_check_sfp": 308,
+    "ma5603t": 89
   }
 ]
