@@ -182,5 +182,21 @@
     "broken_dual": 102,
     "simplex_check_sfp": 308,
     "ma5603t": 89
+  },
+  {
+    "date": "2026-12-01",
+    "true_simplex": 75,
+    "by_design": 54,
+    "broken_dual": 102,
+    "simplex_check_sfp": 308,
+    "ma5603t": 89
+  },
+  {
+    "date": "2026-12-03",
+    "true_simplex": 75,
+    "by_design": 54,
+    "broken_dual": 99,
+    "simplex_check_sfp": 311,
+    "ma5603t": 89
   }
 ]
