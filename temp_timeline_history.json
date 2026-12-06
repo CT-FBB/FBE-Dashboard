@@ -1557,5 +1557,119 @@
                 "over_50c": 823
             }
         }
+    },
+    {
+        "date": "2026-09-15 16:01:51",
+        "total_online": 12389,
+        "total_offline": 120,
+        "overall_avg_temp": 52.49,
+        "brands": {
+            "ZTE": {
+                "avg": 45.66,
+                "top20_avg": 63.21,
+                "top10_avg": 68.39,
+                "max": 86.13,
+                "over_50c": 661
+            },
+            "Huawei": {
+                "avg": 51.54,
+                "top20_avg": 61.52,
+                "top10_avg": 62.71,
+                "max": 76.0,
+                "over_50c": 1690
+            },
+            "Fiberhome": {
+                "avg": 48.15,
+                "top20_avg": 68.78,
+                "top10_avg": 70.18,
+                "max": 73.0,
+                "over_50c": 669
+            },
+            "Raisecom": {
+                "avg": 50.15,
+                "top20_avg": 57.84,
+                "top10_avg": 60.14,
+                "max": 76.17,
+                "over_50c": 823
+            },
+            "Dasan": {
+                "avg": 47.44,
+                "top20_avg": 54.11,
+                "top10_avg": 56.41,
+                "max": 74.0,
+                "over_50c": 541
+            },
+            "Nokia": {
+                "avg": 78.8,
+                "top20_avg": 88.61,
+                "top10_avg": 90.0,
+                "max": 91.0,
+                "over_50c": 0
+            },
+            "GCOM": {
+                "avg": 45.72,
+                "top20_avg": 54.74,
+                "top10_avg": 57.73,
+                "max": 68.0,
+                "over_50c": 465
+            }
+        }
+    },
+    {
+        "date": "2026-12-06 08:58:44",
+        "total_online": 12473,
+        "total_offline": 29,
+        "overall_avg_temp": 50.35,
+        "brands": {
+            "Fiberhome": {
+                "avg": 44.74,
+                "top20_avg": 64.93,
+                "top10_avg": 68.88,
+                "max": 74.0,
+                "over_50c": 505
+            },
+            "Huawei": {
+                "avg": 49.43,
+                "top20_avg": 60.75,
+                "top10_avg": 62.08,
+                "max": 84.0,
+                "over_50c": 1442
+            },
+            "Nokia": {
+                "avg": 78.36,
+                "top20_avg": 89.39,
+                "top10_avg": 90.44,
+                "max": 93.0,
+                "over_50c": 0
+            },
+            "ZTE": {
+                "avg": 44.95,
+                "top20_avg": 60.85,
+                "top10_avg": 66.81,
+                "max": 90.57,
+                "over_50c": 644
+            },
+            "Dasan": {
+                "avg": 42.59,
+                "top20_avg": 50.06,
+                "top10_avg": 52.61,
+                "max": 79.0,
+                "over_50c": 124
+            },
+            "GCOM": {
+                "avg": 44.29,
+                "top20_avg": 54.05,
+                "top10_avg": 57.01,
+                "max": 72.5,
+                "over_50c": 322
+            },
+            "Raisecom": {
+                "avg": 48.06,
+                "top20_avg": 55.26,
+                "top10_avg": 57.51,
+                "max": 78.51,
+                "over_50c": 517
+            }
+        }
     }
 ]
